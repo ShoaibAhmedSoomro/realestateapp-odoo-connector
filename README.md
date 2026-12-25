@@ -1,6 +1,7 @@
 # Osool Odoo Connector — free Odoo app
 
-One-click enrolment for the Odoo connector. Free, LGPL-3, no paid tier.
+One-click enrolment for the Odoo connector, which syncs both ways between Osool App and Odoo. Free, LGPL-3,
+no paid tier.
 
 ## Why this exists
 
@@ -25,7 +26,7 @@ and presses Connect.
 Osool App  →  Connectors → Odoo → Get a pairing code        (30 min, single use)
 Odoo           →  Settings → Osool Odoo Connector → paste → Connect
                      ├─ reads web.base.url, cr.dbname, env.user.login
-                     ├─ checks ir.model for crm.lead → offers contacts [+ leads]
+                     ├─ checks which models exist and what this login may do → offers only those datasets
                      ├─ mints its own API key (sudo, persistent, scope 'rpc')
                      └─ POST /api/connectors/enroll/<code>
 Osool App  →  authenticates against that Odoo for real, then stores it
@@ -34,12 +35,30 @@ Osool App  →  authenticates against that Odoo for real, then stores it
 Nothing is marked connected on the module's word: the server proves the credentials against the customer's
 own instance before writing anything. See `src/pages/api/connectors/enroll/[code].ts`.
 
-## What it does not do
+## What it syncs
+
+**From Odoo to Osool App:** contacts, and CRM leads if the CRM app is installed.
+
+**From Osool App to Odoo:**
+
+| Data | Where it goes in Odoo |
+|---|---|
+| Tenants, landlords, vendors, agents and staff | Contacts |
+| Rent schedule | Customer invoices, if Accounting is installed |
+| Properties, units, contracts, leads, leasing requests, bookings, renewals, legal cases, maintenance, AMC contracts, assets, inspections | The connector's own **Osool App** menu |
+
+The connector offers only the datasets this Odoo has the models for and this login is allowed to use. The
+settings screen lists them under *What gets shared*. The full list is `REAX_DATASETS` in
+`realestateapp_connector/models/res_config_settings.py`.
+
+## What to know before connecting
 
 - **No password is used or sent.** The module generates an API key; the customer's password never leaves Odoo.
-- **No write access.** The connector only reads. There is no write path in `src/lib/connectors/odoo.ts`.
-- **No new models, tables or menus.** It is a settings block and two buttons — the smallest thing that does
-  this job. Uninstalling leaves nothing behind but the API key, which Disconnect revokes.
+- **It writes to Odoo.** Osool App creates and updates contacts, invoices and the connector's own records,
+  using the permissions of the user who pressed Connect.
+- **It adds its own models, tables and menus.** Each menu can be hidden from the settings screen.
+- **Disconnect revokes the API key**, which stops access. The user who connected has to press it, because the key
+  belongs to them. Contacts and invoices already sent stay in Odoo.
 
 ## Hosting support — read this before promising it to a customer
 
@@ -56,7 +75,9 @@ The manual credential form stays in the product for exactly that reason. It is n
 
 ## Installing it (customer side)
 
-1. Copy `realestateapp_connector/` into the instance's addons path.
+1. Copy `realestateapp_connector/` and `realestateapp_connector_account/` into the instance's addons path. The
+   second one adds the rent invoice screens, and installs itself when both the connector and Accounting are
+   present.
 2. Restart Odoo, then Apps → Update Apps List.
 3. Search "Osool Odoo Connector", press Install.
 4. Settings → Osool Odoo Connector → paste the pairing code → Connect.
@@ -74,11 +95,8 @@ Built and verified against **Odoo 18.0**. The version-sensitive parts, if you po
 
 ## Before submitting to apps.odoo.com
 
-Not done here, because they need real brand assets rather than placeholders:
-
-- `static/description/icon.png` (140×140) and `banner.png`
-- `static/description/index.html` — the listing page
-- Re-add `'images': ['static/description/banner.png']` to the manifest once the file exists
+The icon, banner and listing page are in `realestateapp_connector/static/description/`, and the manifest already
+points to the banner.
 
 Store terms worth knowing: your listed price must be the lowest anywhere, and Odoo keeps 30% of paid sales.
 Neither applies while this stays free — and distributing the folder yourself needs no listing at all, which
@@ -86,6 +104,8 @@ is the faster way to get the first customers onto it.
 
 ## Tests
 
-`scripts/odoo-enroll-check.ts` covers the server half — 27 assertions including cross-tenant isolation,
+`scripts/odoo-enroll-check.ts`, in the Osool App repository, covers the server half: cross-tenant isolation,
 replay, expiry, refusal of unproven credentials, and that the key never appears in any response. It runs a
 stub Odoo on localhost for the success path, so no real credential exists anywhere in the suite.
+
+`python realestateapp_connector/tests/check_nav.py` checks the menu switches, and runs without Odoo.
