@@ -57,8 +57,8 @@ settings screen lists them under *What gets shared*. The full list is `REAX_DATA
 - **It writes to Odoo.** Osool App creates and updates contacts, invoices and the connector's own records,
   using the permissions of the user who pressed Connect.
 - **It adds its own models, tables and menus.** Each menu can be hidden from the settings screen.
-- **Disconnect revokes the API key**, which stops access. The user who connected has to press it, because the key
-  belongs to them. Contacts and invoices already sent stay in Odoo.
+- **Disconnect revokes the API key**, which stops access. Any administrator can press it, whoever
+  connected. Contacts and invoices already sent stay in Odoo.
 
 ## Hosting support — read this before promising it to a customer
 
@@ -108,4 +108,7 @@ is the faster way to get the first customers onto it.
 replay, expiry, refusal of unproven credentials, and that the key never appears in any response. It runs a
 stub Odoo on localhost for the success path, so no real credential exists anywhere in the suite.
 
-`python realestateapp_connector/tests/check_nav.py` checks the menu switches, and runs without Odoo.
+These run without Odoo:
+
+- `python realestateapp_connector/tests/check_nav.py` checks the menu switches.
+- `python realestateapp_connector/tests/check_disconnect.py` checks who can disconnect, and what it revokes.

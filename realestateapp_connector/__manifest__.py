@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Osool Odoo Connector',
-    'version': '18.0.6.6.0',
+    'version': '18.0.6.6.1',
     'summary': 'Connect this Odoo to Osool App in one click — no API keys to copy by hand.',
     'description': """
 Osool Odoo Connector
@@ -27,8 +27,7 @@ should connect as, and an API key it generates for that purpose. Your password i
 
 Disconnecting
 -------------
-Press *Disconnect* here, or revoke the API key under *My Profile → Account Security*. Either one stops
-access immediately.
+Press *Disconnect* here. Any administrator can do it, and it stops access immediately.
 
 Credits
 -------

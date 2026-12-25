@@ -21,7 +21,7 @@ import urllib.request
 from odoo import _, api, fields, models
 
 from .reax_nav import PARAM_PREFIX, REAX_NAV_ITEMS
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -33,6 +33,9 @@ TIMEOUT = 20
 PARAM_ENDPOINT = 'realestateapp.endpoint'
 PARAM_CONNECTED = 'realestateapp.connected_at'
 PARAM_ACCOUNT = 'realestateapp.account'
+
+# Names the key in Account Security, and is how Disconnect finds it again.
+KEY_NAME = 'RealEstateApp connector'
 
 # Every dataset Osool App understands, and the Odoo models each one genuinely needs.
 #
@@ -282,7 +285,7 @@ class ResConfigSettings(models.TransientModel):
         #   'rpc'   — the scope external calls are checked against (_check_credentials(scope='rpc')). A
         #             NULL scope would work for any RPC; naming it keeps the key to the one job it has.
         try:
-            api_key = self.env['res.users.apikeys'].sudo()._generate('rpc', 'RealEstateApp connector', False)
+            api_key = self.env['res.users.apikeys'].sudo()._generate('rpc', KEY_NAME, False)
         except Exception as exc:      # noqa: BLE001 — Odoo raises several types here
             _logger.warning('Osool App: could not generate an API key: %s', exc)
             raise UserError(_('Odoo would not create an API key for your user. An administrator can allow '
@@ -302,7 +305,7 @@ class ResConfigSettings(models.TransientModel):
         def _discard_key():
             try:
                 self.env['res.users.apikeys'].sudo().search([
-                    ('user_id', '=', user.id), ('name', '=', 'RealEstateApp connector'),
+                    ('user_id', '=', user.id), ('name', '=', KEY_NAME),
                 ]).unlink()
                 self.env.cr.commit()
             except Exception:      # noqa: BLE001 — cleanup must never mask the real error
@@ -468,14 +471,18 @@ class ResConfigSettings(models.TransientModel):
         """Revoke the key this module made. That is the actual disconnect — not a flag.
 
         Only the key NAMED by this module is removed, so a key somebody created by hand for another tool is
-        left alone.
+        left alone. It is looked for across ALL users: the connection belongs to the database, and the
+        administrator ending it is often not the one who made it.
         """
         self.ensure_one()
-        keys = self.env['res.users.apikeys'].sudo().search([
-            ('user_id', '=', self.env.user.id), ('name', '=', 'RealEstateApp connector'),
-        ])
+        # sudo() below reaches other people's keys, and any logged-in user can call this method over RPC.
+        if not self.env.is_system():
+            raise AccessError(_('Only an administrator can disconnect Osool App.'))
+        keys = self.env['res.users.apikeys'].sudo().search([('name', '=', KEY_NAME)])
         removed = len(keys)
         keys.unlink()
+        # Odoo caches accepted RPC credentials (res.users.check), and deleting a key does not clear that.
+        self.env.registry.clear_cache()
         params = self.env['ir.config_parameter'].sudo()
         params.set_param(PARAM_CONNECTED, '')
         params.set_param(PARAM_ACCOUNT, '')
@@ -485,7 +492,7 @@ class ResConfigSettings(models.TransientModel):
             'params': {
                 'type': 'warning' if removed else 'info',
                 'title': _('Disconnected'),
-                'message': (_('%s API key(s) revoked. Osool App can no longer read this Odoo.') % removed
+                'message': (_('%s API key(s) revoked. Osool App can no longer access this Odoo.') % removed
                             if removed else
                             _('There was no key from this app to revoke.')),
                 'next': {'type': 'ir.actions.act_window_close'},

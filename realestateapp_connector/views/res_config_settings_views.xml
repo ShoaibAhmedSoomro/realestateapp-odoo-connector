@@ -59,7 +59,7 @@
                         invisible="not reax_connected_at"/>
                 <button name="action_reax_disconnect" type="object" string="Disconnect" class="btn-link text-danger"
                         invisible="not reax_connected_at"
-                        confirm="This revokes the API key this app created. Osool App will stop reading this Odoo immediately. Continue?"/>
+                        confirm="This revokes the API key this app created, whoever connected it. Osool App will lose access to this Odoo immediately. Continue?"/>
               </div>
             </setting>
 

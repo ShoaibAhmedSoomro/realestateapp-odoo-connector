@@ -9,7 +9,7 @@
     </div>
     <h1 style="margin:0 0 12px;font-size:33px;font-weight:700;letter-spacing:-.01em">Connect Odoo in one click</h1>
     <p style="margin:0;font-size:18px;opacity:.94;max-width:62ch">
-      Bring your Odoo contacts and CRM leads into Osool App. No database name to look up, no API key to copy.
+      Bring your Odoo contacts and CRM leads into Osool App, and send tenants, contracts and rent invoices back. No database name to look up, no API key to copy.
     </p>
     <p style="margin:18px 0 0;font-size:14px;opacity:.8;letter-spacing:.06em">FREE &nbsp;&middot;&nbsp; LGPL-3 &nbsp;&middot;&nbsp; ODOO 18.0</p>
   </div>
@@ -37,11 +37,11 @@
     <p style="margin:3px 0 0;color:#43505c">In Odoo, open <strong style="color:#14181d">Settings &rarr; Osool Odoo Connector</strong>, paste the code, and press <strong style="color:#14181d">Connect</strong>.</p>
   </div>
   <p style="margin:16px 0 30px;color:#43505c">
-    That is the whole setup. The app generates its own API key, works out which of your apps it can read, and
+    That is the whole setup. The app generates its own API key, works out which of your apps it can use, and
     tells Osool App where to find you.
   </p>
 
-  <h2 style="font-size:22px;font-weight:700;margin:0 0 14px">What it reads</h2>
+  <h2 style="font-size:22px;font-weight:700;margin:0 0 14px">What it reads from Odoo</h2>
   <table style="width:100%;border-collapse:collapse;margin-bottom:30px;font-size:15px">
     <tr>
       <td style="padding:13px 16px;border:1px solid #d9dee3;background:#f6f7f8;font-weight:600;width:30%">Contacts</td>
@@ -53,20 +53,36 @@
     </tr>
   </table>
 
+  <h2 style="font-size:22px;font-weight:700;margin:0 0 14px">What it sends to Odoo</h2>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:30px;font-size:15px">
+    <tr>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;background:#f6f7f8;font-weight:600;width:30%">People</td>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;color:#43505c">Tenants, landlords, vendors, agents and staff, saved as Odoo contacts.</td>
+    </tr>
+    <tr>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;background:#f6f7f8;font-weight:600;width:30%">Rent schedule</td>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;color:#43505c">Customer invoices &mdash; only if you have Accounting installed.</td>
+    </tr>
+    <tr>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;background:#f6f7f8;font-weight:600;width:30%">Property records</td>
+      <td style="padding:13px 16px;border:1px solid #d9dee3;color:#43505c">Properties, units, contracts, leads, bookings, renewals, legal cases, maintenance and more, under the Osool App menu.</td>
+    </tr>
+  </table>
+
   <div style="border-left:4px solid #231f20;background:#f6f7f8;padding:22px 26px;border-radius:8px;margin-bottom:30px">
     <h2 style="font-size:20px;font-weight:700;margin:0 0 12px">Your credentials stay yours</h2>
     <ul style="margin:0;padding-left:20px;color:#43505c">
       <li style="margin-bottom:9px"><strong style="color:#14181d">Your password is never used or sent.</strong> The app generates an API key for the integration instead.</li>
-      <li style="margin-bottom:9px"><strong style="color:#14181d">Read only.</strong> Nothing is written back into your Odoo.</li>
-      <li style="margin-bottom:9px"><strong style="color:#14181d">Revoke at any time.</strong> Press Disconnect, or delete the key under <em>My Profile &rarr; Account Security</em>. Either stops access immediately.</li>
+      <li style="margin-bottom:9px"><strong style="color:#14181d">You can see what is shared.</strong> The settings screen lists everything read from and sent to this Odoo. Osool App works with the permissions of the user who connected.</li>
+      <li style="margin-bottom:9px"><strong style="color:#14181d">Revoke at any time.</strong> Any administrator can press Disconnect, and access stops immediately.</li>
       <li><strong style="color:#14181d">Nothing is claimed on trust.</strong> Osool App verifies the key against your own Odoo before storing anything, so a connection never reports success it has not proved.</li>
     </ul>
   </div>
 
   <h2 style="font-size:22px;font-weight:700;margin:0 0 12px">What it adds to your database</h2>
   <p style="margin:0 0 30px;color:#43505c">
-    Nothing. No new models, no new tables, no new menus &mdash; it is a settings panel and two buttons.
-    Uninstalling leaves only the API key behind, and Disconnect revokes that for you.
+    An Osool App menu, with its own tables for the property records above. You choose which screens appear in it.
+    Press Disconnect before uninstalling, so the API key is revoked. Contacts and invoices already sent stay in Odoo.
   </p>
 
   <h2 style="font-size:22px;font-weight:700;margin:0 0 10px">Requirements</h2>
