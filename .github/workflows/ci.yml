@@ -1,0 +1,21 @@
+name: Checks
+on:
+  push:
+    branches: ["18.0"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # A syntax error in any module stops the whole Odoo server from starting.
+      - run: python -m compileall -q realestateapp_connector realestateapp_connector_account
+      - run: python realestateapp_connector/tests/check_nav.py
+      - run: python realestateapp_connector/tests/check_disconnect.py
+      - run: python realestateapp_connector/tests/check_reconnect.py
