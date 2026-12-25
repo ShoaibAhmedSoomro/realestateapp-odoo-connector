@@ -284,6 +284,10 @@ class ResConfigSettings(models.TransientModel):
         #             one is revoked deliberately, by Disconnect or in Account Security.
         #   'rpc'   — the scope external calls are checked against (_check_credentials(scope='rpc')). A
         #             NULL scope would work for any RPC; naming it keeps the key to the one job it has.
+        #
+        # Keys that already exist are noted first: on a Reconnect one of them is the working connection, and
+        # a failed attempt must remove only the key it made itself.
+        earlier_keys = self.env['res.users.apikeys'].sudo().search([('name', '=', KEY_NAME)]).ids
         try:
             api_key = self.env['res.users.apikeys'].sudo()._generate('rpc', KEY_NAME, False)
         except Exception as exc:      # noqa: BLE001 — Odoo raises several types here
@@ -305,7 +309,7 @@ class ResConfigSettings(models.TransientModel):
         def _discard_key():
             try:
                 self.env['res.users.apikeys'].sudo().search([
-                    ('user_id', '=', user.id), ('name', '=', KEY_NAME),
+                    ('user_id', '=', user.id), ('name', '=', KEY_NAME), ('id', 'not in', earlier_keys),
                 ]).unlink()
                 self.env.cr.commit()
             except Exception:      # noqa: BLE001 — cleanup must never mask the real error

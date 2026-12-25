@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Osool Odoo Connector',
-    'version': '18.0.6.6.1',
+    'version': '18.0.6.6.2',
     'summary': 'Connect this Odoo to Osool App in one click — no API keys to copy by hand.',
     'description': """
 Osool Odoo Connector

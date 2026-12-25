@@ -112,3 +112,4 @@ These run without Odoo:
 
 - `python realestateapp_connector/tests/check_nav.py` checks the menu switches.
 - `python realestateapp_connector/tests/check_disconnect.py` checks who can disconnect, and what it revokes.
+- `python realestateapp_connector/tests/check_reconnect.py` checks that a failed Reconnect keeps the working key.
